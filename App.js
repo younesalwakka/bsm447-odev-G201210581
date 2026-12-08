@@ -7,6 +7,7 @@ import {
   Button,
   TextInput,
 } from "react-native";
+
 import { useState, useEffect } from "react";
 
 export default function App() {
@@ -50,6 +51,7 @@ export default function App() {
     "unknown, probably metalloid": "#bae6fd",
     "unknown, predicted to be noble gas": "#ddd6fe",
   };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Periyodik Tablo</Text>
