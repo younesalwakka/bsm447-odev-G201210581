@@ -1,7 +1,9 @@
+import { useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useState } from "react";
+
 import Liste from "./Liste";
 import Detay from "./Detay";
 import Kaydedilenler from "./Kaydedilenler";
@@ -23,8 +25,38 @@ function AnaEkran({ savedElements }) {
 
 export default function App() {
   const [savedElements, setSavedElements] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    async function loadSavedElements() {
+      try {
+        const data = await AsyncStorage.getItem("savedElements");
+
+        if (data !== null) {
+          setSavedElements(JSON.parse(data));
+        }
+
+        setIsLoaded(true);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    loadSavedElements();
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      AsyncStorage.setItem(
+        "savedElements",
+        JSON.stringify(savedElements),
+      ).catch((error) => console.log(error));
+    }
+  }, [savedElements, isLoaded]);
 
   function toggleSave(element) {
+    if (!isLoaded) return;
+
     const isSaved = savedElements.some(
       (item) => item.number === element.number,
     );
